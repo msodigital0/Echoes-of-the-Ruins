@@ -38,6 +38,12 @@ jobs:
           mkdir -p build
           godot --headless --editor --path . --quit
 
+      - name: Configure Java SDK
+        run: |
+          JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")"
+          echo "JAVA_HOME=$JAVA_HOME"
+          printf '\nexport/android/java_sdk_path = "%s"\n' "$JAVA_HOME" >> "$HOME/.config/godot/editor_settings-4.4.tres"
+
       - name: Export APK
         env:
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /github/home/.android/debug.keystore
