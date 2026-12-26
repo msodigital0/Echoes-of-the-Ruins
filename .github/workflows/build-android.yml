@@ -1,22 +1,41 @@
-name: Build Echoes of the Ruins APK
+name: Build Android APK
+
 on:
   workflow_dispatch:
   push:
     branches: [ main, master ]
+
+env:
+  GODOT_VERSION: 4.4.1
+
 jobs:
   android:
     runs-on: ubuntu-latest
     container:
       image: barichello/godot-ci:4.4.1
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Import and validate
+        with:
+          lfs: true
+
+      - name: Setup Godot Android Environment
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates/
+          mkdir -p ~/.config/
+          mv /root/.config/godot ~/.config/godot
+          mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+
+      - name: Import Project
         run: |
           mkdir -p build
           godot --headless --editor --path . --quit
-      - name: Export APK
-        run: godot --headless --path . --export-debug "Android" build/EchoesOfTheRuins.apk
+
+      - name: Export Android APK
+        run: |
+          godot --headless --verbose --path . --export-debug "Android" build/EchoesOfTheRuins.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
