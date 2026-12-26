@@ -14,16 +14,20 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          lfs: true
 
       - name: Install Android Export Templates
         run: |
           mkdir -p /tmp/godot-templates
-          wget -q --tries=3 -O /tmp/godot-templates.tpz \
-            https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz \
-            -o /tmp/godot-templates.tpz
+          wget -q --tries=3 \
+            -O /tmp/godot-templates.tpz \
+            https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz
           unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
-          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
-          cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+          DEST="$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          mkdir -p "$DEST"
+          cp -a /tmp/godot-templates/templates/. "$DEST/"
+          cp /tmp/godot-templates/version.txt "$DEST/version.txt"
 
       - name: Create Debug Keystore
         run: |
@@ -38,11 +42,17 @@ jobs:
           mkdir -p build
           godot --headless --editor --path . --quit
 
-      - name: Configure Java SDK
+      - name: Configure Android SDK and Java
         run: |
+          mkdir -p "$HOME/.config/godot"
+          SETTINGS="$HOME/.config/godot/editor_settings-4.4.tres"
           JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")"
-          echo "JAVA_HOME=$JAVA_HOME"
-          printf '\nexport/android/java_sdk_path = "%s"\n' "$JAVA_HOME" >> "$HOME/.config/godot/editor_settings-4.4.tres"
+          echo "Java: $JAVA_HOME"
+          echo "Android SDK: /usr/lib/android-sdk"
+          printf '\nexport/android/java_sdk_path = "%s"\n' "$JAVA_HOME" >> "$SETTINGS"
+          printf 'export/android/android_sdk_path = "/usr/lib/android-sdk"\n' >> "$SETTINGS"
+          test -d "$JAVA_HOME"
+          test -d /usr/lib/android-sdk/platform-tools
 
       - name: Export APK
         env:
