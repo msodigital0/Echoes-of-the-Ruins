@@ -1,0 +1,4 @@
+1) GitHub پر نیا repository بنائیں۔
+2) ZIP کے اندر کی تمام فائلیں اپلوڈ کریں۔ Hidden .github فولڈر ضرور شامل کریں۔
+3) Actions > Build Echoes of the Ruins APK > Run workflow۔
+4) کامیاب run > Artifacts > Echoes-of-the-Ruins-Android-APK ڈاؤنلوڈ کریں۔
